@@ -74,6 +74,7 @@ input.selbox{width:24px;height:24px;min-height:0;padding:0;flex:none;align-self:
 .nointl .intl-only{display:none!important}
 .dhead{position:sticky;top:-18px;z-index:6;display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:-18px -18px 8px;padding:10px 14px 8px;background:var(--bg);border-radius:16px 16px 0 0}
 .dhead button{min-height:38px;padding:4px 14px}.dhead .dx{width:42px;padding:0;font-size:1.1rem}
+.chipb{border-radius:99px;padding:4px 12px;min-height:34px;font-size:.85rem}
 .empty{text-align:center;color:var(--sub);padding:40px 10px}
 .fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 4px 14px rgba(0,0,0,.25);border-radius:99px;padding:12px 22px}
 dialog{border:none;border-radius:16px;padding:18px;width:min(580px,94vw);max-height:92vh;background:var(--bg);color:var(--ink)}
@@ -111,7 +112,7 @@ textarea{min-height:70px}
   <div class="stat"><small>淨支出（花費－實收）</small><b id="sNet"></b></div>
   <div class="stat"><small>其中運費（國際＋國內）</small><b class="buy" id="sShip"></b></div>
 </div>
-<div class="bar"><div class="seg" id="seg"><button data-v="brand">品牌</button><button data-v="cat">衣櫃</button><button data-v="all">全部</button></div><button id="bShip" style="display:none">📦 集運單</button><button id="bOrd">🛒 訂單</button><button id="bSell">🏷 預計出售</button><button id="bRep">📊 報表</button><button id="bCfg">⚙️ 設定</button></div>
+<div class="bar"><div class="seg" id="seg"><button data-v="brand">品牌</button><button data-v="cat">衣櫃</button><button data-v="all">全部</button></div><button id="bShip" style="display:none">📦 集運單</button><button id="bOrd">🛒 訂單</button><button id="bSell">🏷 預計出售</button><button id="bShot">📷 截圖建檔</button><button id="bRep">📊 報表</button><button id="bCfg">⚙️ 設定</button></div>
 <div id="brandView"></div>
 <div id="itemView"><div id="bhead"></div><div class="bar" style="margin-bottom:10px"><input id="q" type="search" placeholder="搜尋名稱、品牌、尺寸、備註" style="flex:1 1 150px;margin:0"><button id="selToggle">☑ 選取</button></div><div class="tabs" id="tabs"></div><div id="list"></div></div>
 
@@ -203,6 +204,7 @@ textarea{min-height:70px}
     <div class="full"><label>購買截圖</label><div class="imgs" id="shWrap"></div></div>
     <div class="full" id="aiRow" style="display:none"><button type="button" class="p" id="aiBtn">✨ 用截圖自動填入</button><div class="aimsg" id="aiMsg"></div></div>
     <div class="full sec">日後賣出／賣出資料（台幣）</div>
+    <div class="full meta" id="sbNote" style="display:none"></div>
     <div><label>預計售價（還沒賣出時填）</label><input id="f_ask" type="number" inputmode="decimal" min="0"></div>
     <div><label>賣出手續費／運費</label><input id="f_sf" type="number" inputmode="decimal" min="0"></div>
     <div><label>賣出價</label><input id="f_sp" type="number" inputmode="decimal" min="0"></div>
@@ -267,7 +269,7 @@ textarea{min-height:70px}
   <div class="sec" style="margin-bottom:4px">🏷 預計出售</div>
   <p class="meta" style="margin:0 0 6px">從各衣櫃挑出要賣的衣服，填預計售價；成交後填實際成交價，會直接寫回原本那件衣服的賣出紀錄，並算出盈虧。</p>
   <div class="stat" id="sellSum" style="margin-bottom:8px"></div>
-  <div class="bar"><button class="p" id="sellAdd">＋ 從衣櫃挑衣服</button><button id="sellArc">結算封存本次</button></div>
+  <div class="bar"><button class="p" id="sellAdd">＋ 從衣櫃挑衣服</button><button id="sellArc">結算封存本次</button><button id="sellCopy">📝 生成文案</button><button id="sbMake">合併勾選成一筆賣出（0）</button></div>
   <div id="sellList"></div>
   <details style="margin-top:12px"><summary>過去結算</summary><div id="sellRounds" style="margin-top:8px"></div></details>
   <div class="acts"><button class="p" id="sellOk">完成</button></div>
@@ -280,6 +282,32 @@ textarea{min-height:70px}
   <div id="sPickList" style="max-height:44vh;overflow:auto"></div>
   <div class="meta" style="margin-top:6px">已經賣出、已填過賣出價，或已在出售清單裡的衣服不會出現在這裡。點照片可以放大。</div>
   <div class="acts"><button id="sPickNo">取消</button><button class="p" id="sPickOk">加入 0 件</button></div>
+</dialog>
+<dialog id="dShot">
+  <div class="sec" style="margin-bottom:4px">📷 用購買截圖建檔</div>
+  <p class="meta" style="margin:0 0 6px">選購買截圖（可以一次選很多張），Claude 會讀出名稱、品牌、尺寸、價格、日期、買自哪裡，並幫你分類。看不清楚的欄位會用橘色框標出來，建檔後也會標在衣服上，等你自己補。每件衣服會自動有照片。</p>
+  <div class="bar"><label class="filebtn">選擇截圖<input type="file" accept="image/*" multiple id="shotIn" style="display:none"></label></div>
+  <div class="meta" id="shotMsg" style="margin-bottom:6px"></div>
+  <div id="shotList"></div>
+  <div class="acts"><button id="shotNo">取消</button><button class="p" id="shotOk">建立 0 件</button></div>
+</dialog>
+<dialog id="dCopy">
+  <div class="sec" style="margin-bottom:4px">📝 生成賣場文案</div>
+  <p class="meta" style="margin:0 0 6px">出售清單裡「待成交」的衣服，每件一行，可以直接複製貼到 FB 二手社團或 Threads，也能匯出成 Word。價格用的是「預計售價」。</p>
+  <div class="meta" style="margin-bottom:4px">常用衣況：先點要填的備註欄，再點標籤</div>
+  <div class="chips" id="copyChips" style="margin-bottom:8px"></div>
+  <div id="copyRows"></div>
+  <label style="margin-top:10px">每行格式（可以改）</label>
+  <div class="bar" style="margin:0"><input id="copyFmt" style="flex:1 1 200px"><button id="copyFmtReset">還原預設</button></div>
+  <div class="meta">可用：{n} 編號　{name} 名稱　{size} 尺寸　{cond} 新舊程度　{note} 衣況　{price} 價格</div>
+  <label style="margin-top:8px">開頭文字（選填）</label><textarea id="copyHead" placeholder="例：童裝出清🌸 可併單，面交 / 7-11 皆可"></textarea>
+  <label style="margin-top:8px">結尾文字（選填）</label><textarea id="copyFoot" placeholder="例：有興趣私訊，先留言先贏"></textarea>
+  <label style="margin-top:8px">文案預覽（可以直接改）</label><textarea id="copyOut" style="min-height:180px"></textarea>
+  <div class="bar" style="margin-top:8px"><button class="p" id="copyAll">📋 複製全部</button><button id="copyRegen">重新產生</button></div>
+  <label style="display:flex;align-items:center;gap:8px;color:var(--ink);font-size:.95rem;margin-top:4px"><input type="checkbox" class="selbox" id="copyPhoto" checked>Word 裡附商品照片</label>
+  <div class="bar" style="margin-top:6px"><button id="copyWord">📄 匯出 Word</button></div>
+  <div class="meta" id="copyMsg" style="margin-top:6px"></div>
+  <div class="acts"><button class="p" id="copyOk">完成</button></div>
 </dialog>
 <dialog id="dAsk"><div id="askMsg" style="margin-bottom:10px;white-space:pre-wrap"></div><input id="askIn"><div class="acts"><button id="askNo">取消</button><button class="p" id="askOk">確定</button></div></dialog>
 <dialog id="dRep">
@@ -294,14 +322,14 @@ textarea{min-height:70px}
 const $=id=>document.getElementById(id);
 const CUR=['USD','TWD','JPY','KRW','CNY','HKD','EUR','GBP','AUD','CAD'];
 const DEF={TWD:1,USD:32,JPY:0.21,KRW:0.023,CNY:4.4,HKD:4.1,EUR:35,GBP:41,AUD:21,CAD:23};
-const STAT=['全部','已購入','待售','已售出','收藏中','未填價格','未算運費','未選衣櫃'];
+const STAT=['全部','已購入','待售','已售出','收藏中','未填價格','未算運費','未選衣櫃','待補資料'];
 let items=[],ships=[],orders=[],rates={...DEF},imgs={},filter='全部',editId=null,tmp=null,added=new Set(),view='cat',curBrand=null,aiSample=null,cats=['上衣','洋裝','褲子','裙子','外套','睡衣','配件'];
 /* storage: IndexedDB with in-memory fallback */
 const dbp=new Promise(r=>{try{const q=indexedDB.open('closet',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
 async function kvSet(k,v){const d=await dbp;if(!d)return;return new Promise(r=>{try{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=r;t.onerror=r}catch(e){r()}})}
 async function kvDel(k){const d=await dbp;if(!d)return;try{d.transaction('kv','readwrite').objectStore('kv').delete(k)}catch(e){}}
 async function kvAll(){const d=await dbp;if(!d)return{};return new Promise(r=>{const o={};try{const c=d.transaction('kv').objectStore('kv').openCursor();c.onsuccess=()=>{const x=c.result;if(x){o[x.key]=x.value;x.continue()}else r(o)};c.onerror=()=>r(o)}catch(e){r(o)}})}
-const save=()=>kvSet('data',{items,ships,orders,rates,cats,hid,cfg,brandList,sellRounds});
+const save=()=>{if(typeof allocAll==='function')allocAll();return kvSet('data',{items,ships,orders,rates,cats,hid,cfg,brandList,sellRounds,saleBundles})};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const n=v=>Number(v)||0;
 const money=v=>'NT$'+Math.round(v).toLocaleString('zh-TW');
@@ -323,18 +351,18 @@ function shipParts(i){
   const c=i.batch?shipCalc(i.batch):null;
   if(c){const sh=shareOf(c,wlb(i));return {intl:c.intl*sh,dom:c.dom*sh+n(i.dom),blb:c.billed*sh}}
   const oc2=i.order?orderCalc(i.order):null,ot=oc2?orderIntlTotal(oc2.o):0;
-  if(ot>0)return {intl:ot*orderFrac(oc2,n(i.bp)*(n(i.rate)||1)),dom:n(i.dom),blb:0};
+  if(ot>0)return {intl:ot*orderFrac(oc2,effBp(i)*effRate(i)),dom:n(i.dom),blb:0};
   const sr=n(i.srate)||cfg.shipRate||180,m=n(i.intl),lbs=wlb(i);
   return {intl:lbs>0?lbs*sr:(m>0?m:0),dom:n(i.dom),blb:lbs};
 }
 const shipOf=i=>{const p=shipParts(i);return p.intl+p.dom};
 const directShip=i=>{const c=i.batch?shipCalc(i.batch):null;if(c)return n(i.dom);const p=shipParts(i);return p.intl+p.dom};
-const noPrice=i=>String(i.bp??'').trim()==='';
+const noPrice=i=>String(i.bp??'').trim()===''&&!isBundle(i);
 const shipDone=i=>shipOf(i)>0||String(i.intl??'').trim()==='0';
-function tabMatch(i,t){return t==='全部'||(t==='未填價格'?noPrice(i):t==='未算運費'?!shipDone(i):t==='未選衣櫃'?!(i.cat&&cats.includes(i.cat)):i.status===t)}
+function tabMatch(i,t){return t==='全部'||(t==='未填價格'?noPrice(i):t==='未算運費'?!shipDone(i):t==='未選衣櫃'?!(i.cat&&cats.includes(i.cat)):t==='待補資料'?needsOf(i).length>0:i.status===t)}
 function orderCalc(oid,extra){
   const o=orders.find(x=>x.id===oid);if(!o)return null;
-  let list=items.filter(x=>x.order===oid).map(x=>({id:x.id,v:n(x.bp)*(n(x.rate)||1)}));
+  let list=items.filter(x=>x.order===oid).map(x=>({id:x.id,v:effBp(x)*effRate(x)}));
   if(extra){list=list.filter(x=>x.id!==extra.id);list.push(extra)}
   return {o,list,tot:n(o.ls)*(n(o.rate)||1),sum:list.reduce((a,x)=>a+x.v,0)};
 }
@@ -342,8 +370,12 @@ const orderShareOf=(c,v)=>!c||!c.list.length?0:(c.o.split==='price'&&c.sum>0?c.t
 const WF={'磅':1,'公斤':2.20462,'克':0.00220462};
 const orderIntlTotal=o=>n(o.intl)>0?n(o.intl):n(o.w)*(WF[o.wu||'磅']||1)*(n(o.srate)||cfg.shipRate||180);
 const orderFrac=(c,v)=>!c||!c.list.length?0:(c.o.split==='price'&&c.sum>0?v/c.sum:1/c.list.length);
-const orderShare=i=>{const c=i.order?orderCalc(i.order):null;return c?orderShareOf(c,n(i.bp)*(n(i.rate)||1)):0};
-const goodsTWD=i=>(n(i.bp)+n(i.ls))*(n(i.rate)||1)+orderShare(i);
+const itemOrder=i=>i.order?orders.find(o=>o.id===i.order):null;
+const isBundle=i=>{const o=itemOrder(i);return !!(o&&n(o.bundle)>0)};
+function effBp(i){const o=itemOrder(i);if(!o||!(n(o.bundle)>0))return n(i.bp);if(o.bsplit==='manual')return n(i.bshare);const c=items.filter(x=>x.order===o.id).length;return c?n(o.bundle)/c:0}
+const effRate=i=>{const o=itemOrder(i);return (o&&n(o.bundle)>0&&n(o.rate))||n(i.rate)||1};
+const orderShare=i=>{const c=i.order?orderCalc(i.order):null;return c?orderShareOf(c,effBp(i)*effRate(i)):0};
+const goodsTWD=i=>(effBp(i)+n(i.ls))*effRate(i)+orderShare(i);
 const costOf=i=>goodsTWD(i)+shipOf(i);const sold=i=>i.status==='已售出';const plOf=i=>n(i.sp)-n(i.sf)-costOf(i);
 const sgn=v=>(Math.round(v)>0?'+':Math.round(v)<0?'−':'')+money(Math.abs(v));const cls=v=>v>=0?'pos':'neg';
 const bname=i=>(i.brand||'').trim()||'未分類';
@@ -371,7 +403,7 @@ function render(){bkStatus();
   $('bhead').innerHTML=curBrand?`<div class="row" style="margin-bottom:10px;align-items:center"><button id="bBack">← ${view==='cat'?'衣櫃':'品牌'}</button><b>${esc(view==='brand'&&curBrand==='未分類'?'未填品牌':curBrand)}</b></div>`:'';
   if(bv)drawGroups();
   const pool=curBrand?items.filter(i=>gkey(i)===curBrand):items;
-  $('tabs').innerHTML=STAT.filter(t=>cfg.intl||t!=='未算運費').map(s=>`<button class="${s===filter?'on':''}" data-t="${s}">${s==='未填價格'||s==='未算運費'||s==='未選衣櫃'?'⚠ ':''}${s} ${pool.filter(i=>tabMatch(i,s)).length}</button>`).join('');
+  $('tabs').innerHTML=STAT.filter(t=>cfg.intl||t!=='未算運費').map(s=>`<button class="${s===filter?'on':''}" data-t="${s}">${s==='未填價格'||s==='未算運費'||s==='未選衣櫃'||s==='待補資料'?'⚠ ':''}${s} ${pool.filter(i=>tabMatch(i,s)).length}</button>`).join('');
   const q=$('q').value.trim().toLowerCase();
   const list=items.filter(i=>(!curBrand||gkey(i)===curBrand)&&tabMatch(i,filter)&&(!q||[i.name,i.brand,i.cat,i.size,i.note,i.bw,i.sw].join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.bd||b.created||'').localeCompare(a.bd||a.created||''));
   visIds=list.map(i=>i.id);$('list').innerHTML=list.length?list.map(i=>{const g=goodsTWD(i),sh=shipOf(i),foreign=i.cur&&i.cur!=='TWD';
@@ -379,7 +411,8 @@ function render(){bkStatus();
     ${i.photo&&imgs[i.photo]?`<img class="th" src="${imgs[i.photo]}" alt="">`:'<div class="th">👚</div>'}
     <div class="bd"><div class="row"><span class="name">${esc(i.name)}</span><span class="tag">${i.status}</span></div>
     <div class="meta">${[i.brand,i.cat,i.size&&('尺寸 '+i.size),i.bw,i.purpose==='resale'?'買來賣':'',i.worn==='yes'?'穿過':'',i.order?('訂單：'+((orders.find(x=>x.id===i.order)||{}).name||'未命名')):''].filter(Boolean).map(esc).join('・')}</div>
-    <div class="meta">${i.bp!==''&&i.bp!=null?`買 <b class="buy">${money(g+sh)}</b>${foreign?`（${esc(i.cur)} ${n(i.bp)+n(i.ls)}）`:''}${sh?`，含運費 ${money(sh)}`:''}`:'<span class="neg">未填購入價格</span>'}${cfg.intl&&!noPrice(i)&&!shipDone(i)?' <span class="neg">未算運費</span>':''}${i.sp?` ・ 賣 <b class="sell">${money(n(i.sp))}</b>`:''}</div>${sold(i)?`<div class="meta">盈虧 <b class="${cls(plOf(i))}">${sgn(plOf(i))}</b>${n(i.sf)?`（已扣手續費／運費 ${money(n(i.sf))}）`:''}</div>`:(n(i.ask)?`<div class="meta">預計賣 <b>${money(n(i.ask))}</b>，預估盈虧 <b class="${cls(n(i.ask)-n(i.sf)-costOf(i))}">${sgn(n(i.ask)-n(i.sf)-costOf(i))}</b></div>`:'')}</div></div>`}).join(''):
+    ${needsOf(i).length?`<div class="meta neg">⚠ 待補／待確認：${needsOf(i).map(k=>NEEDLBL[k]).join('、')}</div>`:''}
+    <div class="meta">${(i.bp!==''&&i.bp!=null)||isBundle(i)?`買 <b class="buy">${money(g+sh)}</b>${isBundle(i)?'（bundle 分攤）':''}${foreign?`（${esc(i.cur)} ${Math.round((effBp(i)+n(i.ls))*100)/100}）`:''}${sh?`，含運費 ${money(sh)}`:''}`:'<span class="neg">未填購入價格</span>'}${cfg.intl&&!noPrice(i)&&!shipDone(i)?' <span class="neg">未算運費</span>':''}${i.sp?` ・ 賣 <b class="sell">${money(n(i.sp))}</b>`:''}</div>${sold(i)?`<div class="meta">盈虧 <b class="${cls(plOf(i))}">${sgn(plOf(i))}</b>${n(i.sf)?`（已扣手續費／運費 ${money(n(i.sf))}）`:''}</div>`:(n(i.ask)?`<div class="meta">預計賣 <b>${money(n(i.ask))}</b>，預估盈虧 <b class="${cls(n(i.ask)-n(i.sf)-costOf(i))}">${sgn(n(i.ask)-n(i.sf)-costOf(i))}</b></div>`:'')}</div></div>`}).join(''):
     `<div class="empty">${items.length?'沒有符合的衣服':'還沒有紀錄，點右下角「新增衣服」開始吧'}</div>`;
 }
 /* images */
@@ -402,16 +435,19 @@ const F=['name','status','size','brand','bw','cat','w','wu','purpose','worn','sr
 function fillCats(){$('f_cat').innerHTML='<option value="">（未分類）</option>'+cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')+'<option value="__new">＋ 新增衣櫃…</option>'}
 $('f_cat').onchange=async()=>{if($('f_cat').value==='__new'){const nm=(await ask('新衣櫃名稱')||'').trim();if(nm&&nm!=='未分類'&&!cats.includes(nm)){cats.push(nm);await save()}fillCats();$('f_cat').value=cats.includes(nm)?nm:''}};
 function formCalc(){
-  const r=n($('f_rate').value)||1,g=(n($('f_bp').value)+n($('f_ls').value))*r;
+  let r=n($('f_rate').value)||1,bpv=n($('f_bp').value);
+  const ordSel=orders.find(x=>x.id===$('f_order').value);
+  if(ordSel&&n(ordSel.bundle)>0){const cnt=items.filter(x=>x.order===ordSel.id&&x.id!==editId).length+1;bpv=ordSel.bsplit==='manual'?n((items.find(x=>x.id===editId)||{}).bshare):n(ordSel.bundle)/cnt;r=n(ordSel.rate)||r}
+  const g=(bpv+n($('f_ls').value))*r;
   const lb=n($('f_w').value)*(WF[$('f_wu').value]||1);
-  const bp0=n($('f_bp').value)*r,oc=formOrder(bp0,r),osh=oc?orderShareOf(oc,bp0):0;
+  const bp0=bpv*r,oc=formOrder(bp0,r),osh=oc?orderShareOf(oc,bp0):0;
   const bid=$('f_batch').value,c=bid&&bid!=='__ship'?shipCalc(bid,{id:editId||'__cur',lb}):null;
   const sr=n($('f_srate').value)||cfg.shipRate||180,manual=n($('f_intl').value),dom0=n($('f_dom').value);
   let intl=0,dom=0,blb=0,viaOrder=false;
   if(c){const sh=shareOf(c,lb);intl=c.intl*sh;dom=c.dom*sh+dom0;blb=c.billed*sh}
   else if(oc&&oc.intlTot>0){intl=oc.intlTot*orderFrac(oc,bp0);dom=dom0;viaOrder=true}
   else{intl=lb>0?lb*sr:(manual>0?manual:0);dom=dom0;blb=lb}
-  return {r,g,lb,c,sr,manual,intl,dom,blb,oc,osh,viaOrder,cost:g+osh+intl+dom};
+  return {r,g,bpv,lb,c,sr,manual,intl,dom,blb,oc,osh,viaOrder,cost:g+osh+intl+dom};
 }
 function calc2(){
   const f=formCalc(),cost=f.cost,sf=n($('f_sf').value),ask=n($('f_ask').value),sp=n($('f_sp').value),base=cost+sf,pr=m=>Math.ceil((cost*m+sf)/10)*10;
@@ -423,7 +459,7 @@ function calc2(){
 }
 $('calc2').onclick=e=>{const b=e.target.closest('[data-ask]');if(b){$('f_ask').value=b.dataset.ask;calc2()}};
 function calc(){
-  const f=formCalc(),cur=$('f_cur').value,fx=n($('f_bp').value)+n($('f_ls').value);
+  const f=formCalc(),cur=$('f_cur').value,fx=f.bpv+n($('f_ls').value);
   let h=`商品＋當地運費約 <b>${money(f.g)}</b>${cur!=='TWD'?`（${cur} ${fx} × ${f.r}）`:''}`;
   if(f.oc)h+=f.oc.tot>0?`<br>同訂單共同運費分攤 <b>${money(f.osh)}</b>`:'<br><span class="meta">這張訂單還沒填共同運費，請到「🛒 訂單」填寫</span>';
   if(f.c){h+=`<br>集運單：這件 <b>${+f.lb.toFixed(2)} 磅</b>，分攤計費約 <b>${+f.blb.toFixed(2)} 磅</b><br>國際運費 <b>${money(f.intl)}</b>＋國內運費 <b>${money(f.dom)}</b>`;
@@ -441,7 +477,7 @@ function openEdit(id){
   fillCats();
   $('brands').innerHTML=[...new Set(items.map(i=>(i.brand||'').trim()).filter(Boolean))].map(b=>`<option value="${esc(b)}">`).join('');
   $('f_batch').innerHTML='<option value="">（無）</option>'+ships.map(s=>`<option value="${s.id}">${esc(s.name||'未命名')}${s.date?' '+esc(s.date):''}</option>`).join('');
-  F.forEach(k=>{$('f_'+k).value=it[k]??'';$('f_'+k).classList.remove('ai')});$('f_wu').value=it.wu||'磅';$('f_purpose').value=it.purpose||'wear';$('f_worn').value=it.worn||'no';$('aiMsg').textContent='會讀取上方截圖，把看得出來的資料填入空白欄位，填完你都可以修改。';$('f_batch').insertAdjacentHTML('beforeend','<option value="__ship">＋ 新增集運單…</option>');$('f_batch').value=it.batch||'';initMerge(it);
+  F.forEach(k=>{$('f_'+k).value=it[k]??'';$('f_'+k).classList.remove('ai')});$('f_wu').value=it.wu||'磅';$('f_purpose').value=it.purpose||'wear';$('f_worn').value=it.worn||'no';$('aiMsg').textContent='會讀取上方截圖，把看得出來的資料填入空白欄位，填完你都可以修改。';$('f_batch').insertAdjacentHTML('beforeend','<option value="__ship">＋ 新增集運單…</option>');$('f_batch').value=it.batch||'';initMerge(it);lockSale(it);
   $('del').style.display=id?'':'none';drawImgs();drawChips();calc();$('dlg').showModal();
 }
 $('f_cur').onchange=()=>{$('f_rate').value=rates[$('f_cur').value]||1;calc()};
@@ -454,7 +490,7 @@ $('save').onclick=async()=>{
   const o={};F.forEach(k=>o[k]=$('f_'+k).value.trim());
   if(!o.srate)o.srate=String(cfg.shipRate||180);
   ['size','brand','bw','sw'].forEach(k=>{if(o[k]&&hid[k])hid[k]=hid[k].filter(x=>x!==o[k])});
-  o.batch=$('f_batch').value;o.photo=tmp.photo;o.shots=tmp.shots;
+  o.check=[];o.batch=$('f_batch').value;o.photo=tmp.photo;o.shots=tmp.shots;
 
   if(o.sp&&(o.status==='已購入'||o.status==='待售'))o.status='已售出';
   let id=editId;
@@ -584,7 +620,7 @@ function drawRep(){
 $('bRep').onclick=()=>{$('rmsg').textContent='';drawRep();$('dRep').showModal()};
 $('rClose').onclick=()=>$('dRep').close();
 $('rseg').onclick=e=>{const b=e.target.closest('button');if(b){rmode=b.dataset.m;drawRep()}};
-const LIBS={xlsx:['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',()=>window.XLSX],pdf:['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>window.jspdf]};
+const LIBS={xlsx:['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',()=>window.XLSX],pdf:['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>window.jspdf],jszip:['https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',()=>window.JSZip]};
 function lib(k){const [u,get]=LIBS[k];return new Promise((res,rej)=>{if(get())return res(get());const el=document.createElement('script');el.src=u;el.onload=()=>get()?res(get()):rej(new Error('load'));el.onerror=()=>rej(new Error('load'));document.head.appendChild(el)})}
 async function saveFile(name,data,mid){
   const msg=$(mid||'rmsg');let d=null;
@@ -601,7 +637,7 @@ async function exportXls(){
       const aoa=[RCOLS.map(c=>c[0]),...[...rows,t].map(r=>RCOLS.map(c=>c[1]==='label'||isCnt(c[1])?r[c[1]]:Math.round(r[c[1]])))];
       const ws=X.utils.aoa_to_sheet(aoa);ws['!cols']=RCOLS.map((c,i)=>({wch:i?12:24}));X.utils.book_append_sheet(wb,ws,RN[m])});
     const head=['名稱','品牌','衣櫃','尺寸','狀態','買入日期','買自','幣別','原幣價格','當地運費(原幣)','匯率','商品台幣','國際運費分攤','國內運費分攤','總成本','賣出日期','賣出價','手續費','盈虧','購買目的','穿過嗎','訂單','備註'];
-    const det=items.map(i=>{const p=shipParts(i);return [i.name,i.brand||'',i.cat||'',i.size||'',i.status,i.bd||'',i.bw||'',i.cur||'TWD',n(i.bp),n(i.ls),n(i.rate)||1,Math.round(goodsTWD(i)),Math.round(p.intl),Math.round(p.dom),Math.round(costOf(i)),i.sd||'',n(i.sp),n(i.sf),sold(i)?Math.round(plOf(i)):'',i.purpose==='resale'?'買來賣':'自己穿',i.worn==='yes'?'穿過':'沒穿過',i.order?((orders.find(x=>x.id===i.order)||{}).name||''):'',i.note||'']});
+    const det=items.map(i=>{const p=shipParts(i);return [i.name,i.brand||'',i.cat||'',i.size||'',i.status,i.bd||'',i.bw||'',i.cur||'TWD',effBp(i),n(i.ls),effRate(i),Math.round(goodsTWD(i)),Math.round(p.intl),Math.round(p.dom),Math.round(costOf(i)),i.sd||'',n(i.sp),n(i.sf),sold(i)?Math.round(plOf(i)):'',i.purpose==='resale'?'買來賣':'自己穿',i.worn==='yes'?'穿過':'沒穿過',i.order?((orders.find(x=>x.id===i.order)||{}).name||''):'',i.note||'']});
     const ws=X.utils.aoa_to_sheet([head,...det]);ws['!cols']=head.map((h,i)=>({wch:i===0?26:i===22?30:12}));X.utils.book_append_sheet(wb,ws,'明細');
     {const g=wornGroups(),aoa=[['類別','件數','總成本','已賣出件數','賣出盈虧']];
       BK.forEach(([nm,k])=>{const t=wornStats(g[k]);aoa.push([nm,t.n,Math.round(t.cost),t.soldN,Math.round(t.pl)])});
@@ -673,7 +709,7 @@ function bkStatus(){
 $('fullBk').onclick=async()=>{
   const b=$('fullBk');b.disabled=true;$('bkMsg').textContent='正在整理備份…';
   const used={};items.forEach(i=>{[i.photo,...(i.shots||[])].forEach(id=>{if(id&&imgs[id])used[id]=imgs[id]})});[cfg.avatar,cfg.bgImg].forEach(id=>{if(id&&imgs[id])used[id]=imgs[id]});
-  const data=JSON.stringify({app:'kids-closet',v:2,exported:new Date().toISOString(),items,ships,orders,rates,cats,hid,cfg,brandList,sellRounds,imgs:used});
+  const data=JSON.stringify({app:'kids-closet',v:2,exported:new Date().toISOString(),items,ships,orders,rates,cats,hid,cfg,brandList,sellRounds,saleBundles,imgs:used});
   const ok=await saveFile('衣櫥帳本備份_'+todayS()+'.json',new Blob([data],{type:'application/json'}),'bkMsg');
   if(ok){lastBk=new Date().toISOString();await kvSet('meta',{lastBackup:lastBk});bkStatus();$('bkMsg').textContent='已匯出完整備份（'+(data.length/1048576).toFixed(1)+' MB）。請把檔案存到 iCloud、Google Drive，或傳給自己保存。'}
   b.disabled=false;
@@ -693,6 +729,7 @@ $('fullIn').onchange=async e=>{
       if(d.cfg)cfg={...cfg,...d.cfg};
       if(Array.isArray(d.brandList))d.brandList.forEach(b=>{if(!brandList.includes(b))brandList.push(b)});
       if(Array.isArray(d.sellRounds)){const ids=new Set(sellRounds.map(x=>x.id));d.sellRounds.forEach(x=>{if(!ids.has(x.id))sellRounds.push(x)})}
+      if(Array.isArray(d.saleBundles)){const bm=new Map(saleBundles.map(x=>[x.id,x]));d.saleBundles.forEach(x=>{if(bm.has(x.id))Object.assign(bm.get(x.id),x);else saleBundles.push(x)})}
       (d.orders||[]).forEach(x=>{const e=orders.find(q=>q.id===x.id);if(e)Object.assign(e,x);else orders.push(x)});
       for(const id in (d.imgs||{})){imgs[id]=d.imgs[id];await kvSet('img:'+id,d.imgs[id])}
     }
@@ -790,10 +827,12 @@ $('f_batch').onchange=async()=>{
 
 /* orders: same-seller bundles */
 function orderStats(o){const m=items.filter(i=>i.order===o.id),sl=m.filter(sold);const cost=m.reduce((a,i)=>a+costOf(i),0),net=sl.reduce((a,i)=>a+n(i.sp)-n(i.sf),0);return {m,sl,cost,net,plSold:sl.reduce((a,i)=>a+plOf(i),0),whole:net-cost}}
+function bundleRem(o){const m=items.filter(i=>i.order===o.id),sum=m.reduce((a,i)=>a+n(i.bshare),0),b=n(o.bundle);return '已分配 '+(o.cur||'')+' '+(+sum.toFixed(2))+' ／ 整包 '+(o.cur||'')+' '+b+(b>0?'，還差 '+(+(b-sum).toFixed(2)):'')}
+function bundleShares(o){const m=items.filter(i=>i.order===o.id);return '<div class="full"><div class="meta brem" style="margin-bottom:4px">'+bundleRem(o)+'</div>'+(m.length?m.map(i=>'<div class="row" style="align-items:center;gap:8px;margin-bottom:6px"><span style="flex:1;min-width:0">'+esc(i.name)+'</span><input data-bs="'+i.id+'" type="number" inputmode="decimal" step="any" min="0" placeholder="金額" value="'+esc(i.bshare)+'" style="width:110px"></div>').join(''):'<div class="meta">先把衣服加進訂單，再分配金額。</div>')+'</div>'}
 function orderSummary(o){
   const t=orderStats(o);
   if(!t.m.length)return '還沒有衣服，按下面的「＋ 加入衣服」。';
-  return `共 ${t.m.length} 件，已賣出 ${t.sl.length} 件<br>總成本 <b>${money(t.cost)}</b>（含共同運費與國際運費分攤）<br>已賣出實收 <b>${money(t.net)}</b>　已賣出部分盈虧 <b class="${cls(t.plSold)}">${sgn(t.plSold)}</b><br>整單盈虧（賣出實收 − 全部成本）<b class="${cls(t.whole)}">${sgn(t.whole)}</b>${t.sl.length<t.m.length?'，還有 '+(t.m.length-t.sl.length)+' 件未賣出':''}`
+  return `${n(o.bundle)>0?'整包價格 <b>'+esc(o.cur||'')+' '+n(o.bundle)+'</b>（'+(o.bsplit==='manual'?'手動分配':'平均分給每件')+'）<br>':''}共 ${t.m.length} 件，已賣出 ${t.sl.length} 件<br>總成本 <b>${money(t.cost)}</b>（含共同運費與國際運費分攤）<br>已賣出實收 <b>${money(t.net)}</b>　已賣出部分盈虧 <b class="${cls(t.plSold)}">${sgn(t.plSold)}</b><br>整單盈虧（賣出實收 − 全部成本）<b class="${cls(t.whole)}">${sgn(t.whole)}</b>${t.sl.length<t.m.length?'，還有 '+(t.m.length-t.sl.length)+' 件未賣出':''}`
    +t.m.map(i=>`<div class="orow" data-edit="${i.id}"><span>${esc(i.name)}</span><span>成本 ${money(costOf(i))}｜${sold(i)?`賣 ${money(n(i.sp))} <b class="${cls(plOf(i))}">${sgn(plOf(i))}</b>`:'未賣出'}</span><button class="pen" data-out="${i.id}" aria-label="移出訂單">移出</button></div>`).join('');
 }
 let ordTab='進行中',ordQ='',ordShown=15,curOrd=null,pickSel=new Set(),pickQ='';
@@ -827,6 +866,9 @@ function drawOrdDetail(){
    <div><label>匯率</label><input data-f="rate" type="number" inputmode="decimal" step="any" min="0" value="${esc(o.rate)}"></div>
    <div><label>共同運費（原幣）</label><input data-f="ls" type="number" inputmode="decimal" step="any" min="0" value="${esc(o.ls)}"></div>
    <div class="full"><label>運費分攤方式（共同運費、國際運費都適用）</label><select data-f="split"><option value="equal"${o.split!=='price'?' selected':''}>平均分</option><option value="price"${o.split==='price'?' selected':''}>依價格比例</option></select></div>
+   <div class="full"><label>整包價格 Bundle（原幣）。幾件一起買、沒有各自定價時填這裡</label><input data-f="bundle" type="number" inputmode="decimal" step="any" min="0" value="${esc(o.bundle)}"></div>
+   <div class="full"><label>整包價格怎麼分給每件衣服</label><select data-f="bsplit"><option value="equal"${o.bsplit!=='manual'?' selected':''}>平均分給每件</option><option value="manual"${o.bsplit==='manual'?' selected':''}>手動指定每件金額</option></select></div>
+   ${o.bsplit==='manual'?bundleShares(o):''}
    <div class="intl-only"><label>集運總重量</label><input data-f="w" type="number" inputmode="decimal" step="any" min="0" value="${esc(o.w)}"></div>
    <div class="intl-only"><label>重量單位</label><select data-f="wu">${['磅','公斤','克'].map(u=>`<option${(o.wu||'磅')===u?' selected':''}>${u}</option>`).join('')}</select></div>
    <div class="intl-only"><label>每磅集運費 NT$</label><input data-f="srate" type="number" inputmode="decimal" step="any" min="0" value="${esc(o.srate||cfg.shipRate||180)}"></div>
@@ -838,17 +880,20 @@ $('ordAdd').onclick=()=>{const o={id:uid(),name:'',date:todayS(),cur:cfg.intl?'U
 $('ordList').onclick=e=>{if(e.target.closest('#ordMore')){ordShown+=15;drawOrders();return}const c=e.target.closest('[data-ov]');if(c){curOrd=c.dataset.ov;drawOrders()}};
 $('ordTabs').onclick=e=>{const b=e.target.closest('button');if(b){ordTab=b.dataset.t;ordShown=15;drawOrders()}};
 $('ordQ').oninput=()=>{ordQ=$('ordQ').value;ordShown=15;drawOrders()};
-$('ordl').oninput=e=>{const r=e.target.closest('[data-oid]'),f=e.target.dataset.f;if(!r||!f)return;
+$('ordl').oninput=e=>{const r=e.target.closest('[data-oid]'),f=e.target.dataset.f,bs=e.target.dataset.bs;
+  if(r&&bs){const it=items.find(x=>x.id===bs),o2=orders.find(x=>x.id===r.dataset.oid);if(it&&o2){it.bshare=e.target.value;r.querySelector('.osum').innerHTML=orderSummary(o2);const rem=r.querySelector('.brem');if(rem)rem.innerHTML=bundleRem(o2)}return}
+  if(!r||!f)return;
   const o=orders.find(x=>x.id===r.dataset.oid);o[f]=e.target.value;
-  if(f==='cur'){o.rate=rates[o.cur]||1;drawOrdDetail();return}
+  if(f==='cur'||f==='bsplit'){if(f==='cur')o.rate=rates[o.cur]||1;drawOrdDetail();return}
+  if(f==='bundle'){const rem=r.querySelector('.brem');if(rem)rem.innerHTML=bundleRem(o)}
   if(f==='name')$('ordTitle').textContent=o.name||'未命名訂單';
   r.querySelector('.osum').innerHTML=orderSummary(o)};
 $('ordl').onclick=async e=>{
   const out=e.target.closest('[data-out]');
-  if(out){const i=items.find(x=>x.id===out.dataset.out);if(i){i.order='';await save();drawOrdDetail()}return}
+  if(out){const i=items.find(x=>x.id===out.dataset.out);if(i){if(isBundle(i)){const o3=itemOrder(i);i.bp=String(Math.round(effBp(i)*100)/100);i.cur=o3.cur;i.rate=o3.rate}i.order='';await save();drawOrdDetail()}return}
   const it=e.target.closest('[data-edit]');if(it)openEdit(it.dataset.edit)};
 $('ordBack').onclick=async()=>{curOrd=null;await save();drawOrders();render()};
-$('ordDel').onclick=async()=>{if(await yes('刪除這張訂單？裡面的衣服會保留，但共同運費不再分攤。')){const id=curOrd;orders=orders.filter(x=>x.id!==id);items.forEach(i=>{if(i.order===id)i.order=''});curOrd=null;await save();drawOrders();render()}};
+$('ordDel').onclick=async()=>{if(await yes('刪除這張訂單？裡面的衣服會保留，但共同運費不再分攤。')){const id=curOrd;items.forEach(i=>{if(i.order===id&&isBundle(i)){const o3=itemOrder(i);i.bp=String(Math.round(effBp(i)*100)/100);i.cur=o3.cur;i.rate=o3.rate}});orders=orders.filter(x=>x.id!==id);items.forEach(i=>{if(i.order===id)i.order=''});curOrd=null;await save();drawOrders();render()}};
 $('ordOk').onclick=()=>$('dOrd').close();
 $('dOrd').addEventListener('close',()=>{curOrd=null;save();render()});
 $('dlg').addEventListener('close',()=>{if($('dOrd').open&&curOrd)drawOrdDetail()});
@@ -870,18 +915,19 @@ $('pickOk').onclick=async()=>{items.forEach(i=>{if(pickSel.has(i.id))i.order=cur
 /* item form: show which order this item belongs to (orders are managed from the home page) */
 function formOrder(bp0,r){
   const v=$('f_order').value;if(!v)return null;const eid=editId||'__cur',o=orders.find(q=>q.id===v);if(!o)return null;
-  const list=items.filter(i=>i.order===v&&i.id!==eid).map(i=>({id:i.id,v:n(i.bp)*(n(i.rate)||1)}));list.push({id:eid,v:bp0});
+  const list=items.filter(i=>i.order===v&&i.id!==eid).map(i=>({id:i.id,v:effBp(i)*effRate(i)}));list.push({id:eid,v:bp0});
   const rate=n(o.rate)||1;
   return {o:{ls:o.ls,split:o.split,rate},list,tot:n(o.ls)*rate,sum:list.reduce((a,x)=>a+x.v,0),intlTot:orderIntlTotal(o)};
 }
 function drawOrderNote(){
   const o=orders.find(x=>x.id===$('f_order').value),box=$('mergeBox');
+  $('f_bp').disabled=!!(o&&n(o.bundle)>0);
   if(!o){box.style.display='none';return}
   const cnt=items.filter(i=>i.order===o.id&&i.id!==editId).length+1;
-  box.style.display='';$('orderNote').innerHTML='🛒 這件屬於訂單「<b>'+esc(o.name||'未命名')+'</b>」（共 '+cnt+' 件）。共同運費和國際運費由訂單分攤，要調整或加入其他衣服，請到首頁「🛒 訂單」。';
+  box.style.display='';$('orderNote').innerHTML='🛒 這件屬於訂單「<b>'+esc(o.name||'未命名')+'</b>」（共 '+cnt+' 件）。'+(n(o.bundle)>0?'這是 bundle 訂單，商品價格由整包價格分攤，不用填。':'')+'共同運費和國際運費由訂單分攤，要調整或加入其他衣服，請到首頁「🛒 訂單」。';
 }
 function initMerge(it){$('f_order').value=it.order&&orders.find(o=>o.id===it.order)?it.order:'';drawOrderNote()}
-$('orderOut').onclick=()=>{$('f_order').value='';drawOrderNote();calc()};
+$('orderOut').onclick=()=>{const bo=orders.find(x=>x.id===$('f_order').value);if(bo&&n(bo.bundle)>0){const f=formCalc();$('f_bp').value=String(Math.round(f.bpv*100)/100);$('f_cur').value=bo.cur;$('f_rate').value=bo.rate}$('f_order').value='';drawOrderNote();calc()};
 
 /* photo cropper */
 const CROP={};
@@ -1027,7 +1073,7 @@ $('cfgShipMgr').onclick=()=>{drawShips();$('dShip').showModal()};
 
 /* top-right close / save buttons, so long dialogs can be left without scrolling to the bottom */
 (function(){
-  const M={dlg:['cancel','save'],dOrd:['ordOk'],dPick:['pickNo'],dShip:['sOk'],dRate:['rOk'],dRep:['rClose'],dCrop:['cropNo'],dSell:['sellOk'],dSPick:['sPickNo']};
+  const M={dlg:['cancel','save'],dOrd:['ordOk'],dPick:['pickNo'],dShip:['sOk'],dRate:['rOk'],dRep:['rClose'],dCrop:['cropNo'],dSell:['sellOk'],dSPick:['sPickNo'],dShot:['shotNo'],dCopy:['copyOk']};
   Object.entries(M).forEach(([id,[x,sv]])=>{
     const d=$(id);if(!d||!$(x))return;
     const h=document.createElement('div');h.className='dhead';
@@ -1083,7 +1129,7 @@ function drawSellSummary(){
 function sellRow(i){
   const done=sold(i);
   return `<div class="bc" data-sid="${i.id}" style="cursor:default${done?';border-color:var(--sell)':''}">
-    <div class="row" style="align-items:center"><span class="name" style="display:flex;align-items:center;gap:8px">${i.photo&&imgs[i.photo]?`<img class="th" data-big="${i.photo}" style="width:44px;height:44px;border-radius:8px" src="${imgs[i.photo]}" alt="">`:'<div class="th" style="width:44px;height:44px;font-size:1.4rem">👚</div>'}<span>${done?'✅ ':''}${esc(i.name)}</span></span><button class="pen" data-sx="${i.id}" aria-label="移出出售清單">✕</button></div>
+    <div class="row" style="align-items:center"><span class="name" style="display:flex;align-items:center;gap:8px">${done?'':`<input type="checkbox" class="selbox" data-bk="${i.id}" ${sbSel.has(i.id)?'checked':''}>`}${i.photo&&imgs[i.photo]?`<img class="th" data-big="${i.photo}" style="width:44px;height:44px;border-radius:8px" src="${imgs[i.photo]}" alt="">`:'<div class="th" style="width:44px;height:44px;font-size:1.4rem">👚</div>'}<span>${done?'✅ ':''}${esc(i.name)}</span></span><button class="pen" data-sx="${i.id}" aria-label="移出出售清單">✕</button></div>
     <div class="meta">${[i.brand,i.cat,i.size&&('尺寸 '+i.size)].filter(Boolean).map(esc).join('・')}　成本 <b class="buy">${money(costOf(i))}</b></div>
     <div class="g" style="margin-top:6px">
       <div><label>預計售價 NT$</label><input data-sf="ask" type="number" inputmode="decimal" min="0" step="any" value="${esc(i.ask)}"></div>
@@ -1094,14 +1140,20 @@ function sellRow(i){
     <div class="meta rowpl" style="margin-top:6px">${plText(i)}</div></div>`;
 }
 function drawSell(){
-  drawSellSummary();
-  const un=items.filter(i=>i.sell&&!sold(i)).sort((a,b)=>String(a.name).localeCompare(String(b.name))),sl=items.filter(i=>i.sell&&sold(i)).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
-  $('sellList').innerHTML=(un.length?'<div class="meta" style="margin:10px 0 4px"><b>待成交（'+un.length+'）</b></div>'+un.map(sellRow).join(''):'')
+  allocAll();drawSbBar();drawSellSummary();
+  const un=items.filter(i=>i.sell&&!sold(i)&&!i.sb).sort((a,b)=>String(a.name).localeCompare(String(b.name))),sl=items.filter(i=>i.sell&&sold(i)&&!i.sb).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  $('sellList').innerHTML=bundleCardsHtml()+(un.length?'<div class="meta" style="margin:10px 0 4px"><b>待成交（'+un.length+'）</b></div>'+un.map(sellRow).join(''):'')
     +(sl.length?'<div class="meta" style="margin:10px 0 4px"><b>已成交（'+sl.length+'）</b></div>'+sl.map(sellRow).join(''):'');
   $('sellRounds').innerHTML=sellRounds.length?sellRounds.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(r=>`<div class="bc" style="cursor:default"><div class="row"><span>${esc(r.date)}・${r.n} 件</span><span>實收 ${money(r.rev)}　盈虧 <b class="${cls(r.pl)}">${sgn(r.pl)}</b></span></div><div class="meta">${esc(r.names||'')}</div><button class="pen" data-rx="${r.id}" style="margin-top:6px">🗑 刪除這筆結算紀錄</button></div>`).join(''):'<div class="meta">還沒有封存過。</div>';
 }
 $('bSell').onclick=()=>{drawSell();$('dSell').showModal()};
 $('sellList').oninput=e=>{
+  const bf=e.target.dataset.sbf,bs=e.target.dataset.sbs;
+  if(bf||bs){
+    const card=e.target.closest('[data-sbid]'),b=card&&saleBundles.find(x=>x.id===card.dataset.sbid);if(!b)return;
+    if(bf)b[bf]=e.target.value;else{const it=items.find(x=>x.id===bs);if(it)it.sbshare=e.target.value}
+    allocBundle(b);updateBundleCard(card,b);drawSellSummary();return;
+  }
   const r=e.target.closest('[data-sid]'),f=e.target.dataset.sf;if(!r||!f)return;
   const i=items.find(x=>x.id===r.dataset.sid);if(!i)return;
   i[f]=e.target.value;
@@ -1111,8 +1163,26 @@ $('sellList').oninput=e=>{
   }
   r.querySelector('.rowpl').innerHTML=plText(i);drawSellSummary();
 };
-$('sellList').onchange=async()=>{await save();drawSell();render()};
+$('sellList').onchange=async e=>{
+  const bk=e.target.dataset.bk;
+  if(bk){if(e.target.checked)sbSel.add(bk);else sbSel.delete(bk);drawSbBar();return}
+  await save();drawSell();render();
+};
 $('sellList').onclick=async e=>{
+  const sbx=e.target.closest('[data-sbx]');
+  if(sbx){const b=saleBundles.find(q=>q.id===sbx.dataset.sbx);
+    if(b&&await yes('解散這筆賣出 bundle？裡面的衣服會回到「待成交」，已分配的成交價會清除。')){dissolveBundle(b);await save();drawSell();render()}
+    return}
+  const sbo=e.target.closest('[data-sbo]');
+  if(sbo){const i=items.find(q=>q.id===sbo.dataset.sbo);
+    if(i){const bid=i.sb;i.sb='';i.sbshare='';i.sp='';i.sf='';if(i.status==='已售出')i.status='待售';
+      const b=saleBundles.find(q=>q.id===bid);if(b){if(!items.some(q=>q.sb===bid))saleBundles=saleBundles.filter(q=>q.id!==bid);else allocBundle(b)}
+      await save();drawSell();render()}
+    return}
+  const sba=e.target.closest('[data-sbadd]');
+  if(sba){const b=saleBundles.find(q=>q.id===sba.dataset.sbadd),ids=[...sbSel].filter(id=>{const i=items.find(q=>q.id===id);return i&&i.sell&&!sold(i)&&!i.sb});
+    if(!ids.length){await say('先在「待成交」勾選要加入的衣服。');return}
+    ids.forEach(id=>{items.find(q=>q.id===id).sb=b.id});sbSel.clear();await save();drawSell();render();return}
   const x=e.target.closest('[data-sx]');if(!x)return;
   const i=items.find(q=>q.id===x.dataset.sx);if(!i)return;
   i.sell=false;if(!sold(i)&&i.status==='待售')i.status='已購入';
@@ -1123,7 +1193,7 @@ $('sellArc').onclick=async()=>{
   if(!t.sl.length){await say('還沒有已成交的衣服可以結算。成交後在「實際成交價」填入價格就會算成已成交。');return}
   if(!await yes('結算封存：把已成交的 '+t.sl.length+' 件（實收 '+money(t.rev)+'，盈虧 '+sgn(t.pl)+'）記進「過去結算」，並從清單移除？衣服各自的賣出紀錄會保留。'))return;
   sellRounds.push({id:uid(),date:todayS(),n:t.sl.length,rev:Math.round(t.rev),pl:Math.round(t.pl),names:t.sl.map(i=>i.name).join('、')});
-  t.sl.forEach(i=>{i.sell=false});
+  t.sl.forEach(i=>{i.sell=false;i.sb='';i.sbshare=''});saleBundles=saleBundles.filter(b=>items.some(i=>i.sb===b.id));
   await save();drawSell();render();
 };
 $('sellRounds').onclick=async e=>{
@@ -1131,6 +1201,69 @@ $('sellRounds').onclick=async e=>{
   if(await yes('刪除這筆結算紀錄？衣服的賣出紀錄不受影響。')){sellRounds=sellRounds.filter(x=>x.id!==d.dataset.rx);await save();drawSell()}
 };
 $('dSell').addEventListener('close',()=>{save();render()});
+/* sell bundle: several items sold together for one price (may come from different purchase orders) */
+let saleBundles=[];const sbSel=new Set();
+function allocBundle(b){
+  const m=items.filter(i=>i.sb===b.id);if(!m.length)return;
+  const price=n(b.price),fee=n(b.fee);
+  if(!(price>0)){m.forEach(i=>{i.sp='';i.sf='';if(i.status==='已售出')i.status='待售'});return}
+  const d=b.date||todayS();
+  if(b.split==='manual'){
+    const tot=m.reduce((a,i)=>a+n(i.sbshare),0);
+    m.forEach(i=>{const sp=n(i.sbshare);i.sp=sp>0?String(sp):'';i.sf=fee>0?String(Math.round(fee*(tot>0?sp/tot:1/m.length)*100)/100):'';i.sd=d;i.status=sp>0?'已售出':'待售'});
+    return;
+  }
+  let ws=b.split==='equal'?m.map(()=>1):m.map(i=>Math.max(costOf(i),0)),tot=ws.reduce((a,x)=>a+x,0);
+  if(!(tot>0)){ws=m.map(()=>1);tot=m.length}
+  let accP=0,accF=0;
+  m.forEach((i,k)=>{const last=k===m.length-1,
+    sp=last?Math.round((price-accP)*100)/100:Math.round(price*ws[k]/tot*100)/100,
+    sf=last?Math.round((fee-accF)*100)/100:Math.round(fee*ws[k]/tot*100)/100;
+    accP+=sp;accF+=sf;i.sp=String(sp);i.sf=fee>0?String(sf):'';i.sd=d;i.status='已售出'});
+}
+function allocAll(){saleBundles=saleBundles.filter(b=>items.some(i=>i.sb===b.id));saleBundles.forEach(allocBundle)}
+function dissolveBundle(b){items.forEach(i=>{if(i.sb===b.id){i.sb='';i.sbshare='';i.sp='';i.sf='';if(i.status==='已售出')i.status='待售'}});saleBundles=saleBundles.filter(x=>x.id!==b.id)}
+function lockSale(it){
+  const b=it.sb?saleBundles.find(x=>x.id===it.sb):null;
+  ['f_sp','f_sf','f_sd','f_status'].forEach(k=>{$(k).disabled=!!b});
+  $('sbNote').style.display=b?'':'none';
+  if(b)$('sbNote').textContent='📦 這件屬於賣出 bundle「'+(b.name||'')+'」，成交價、手續費、日期和狀態由 bundle 分配，請到「🏷 預計出售」調整。';
+}
+function bundleStats(b){const m=items.filter(i=>i.sb===b.id),cost=m.reduce((a,i)=>a+costOf(i),0),price=n(b.price),net=price-n(b.fee);return {m,cost,net,pl:price>0?net-cost:0}}
+const sbv=i=>n(i.sp)>0?'分到 '+money(n(i.sp))+'　盈虧 <b class="'+cls(plOf(i))+'">'+sgn(plOf(i))+'</b>':'（填成交總價後分配）';
+function sbSumHtml(b){const t=bundleStats(b);return n(b.price)>0?'總成本 <b>'+money(t.cost)+'</b>　成交實收 <b class="sell">'+money(t.net)+'</b>　整包盈虧 <b class="'+cls(t.pl)+'">'+sgn(t.pl)+'</b>':'總成本 <b>'+money(t.cost)+'</b>　（填成交總價後算盈虧）'}
+function sbRemHtml(b){if(b.split!=='manual')return '';const m=items.filter(i=>i.sb===b.id),sum=m.reduce((a,i)=>a+n(i.sbshare),0),p=n(b.price);return '已分配 '+money(sum)+' ／ 成交總價 '+money(p)+(p>0?'，還差 '+money(p-sum):'')}
+function updateBundleCard(card,b){
+  card.querySelector('.sbsum').innerHTML=sbSumHtml(b);
+  const rem=card.querySelector('.sbrem');if(rem)rem.innerHTML=sbRemHtml(b);
+  card.querySelectorAll('[data-sbv]').forEach(sp=>{const i=items.find(x=>x.id===sp.dataset.sbv);if(i)sp.innerHTML=sbv(i)});
+}
+function bundleCard(b){
+  const m=items.filter(i=>i.sb===b.id).sort((x,y)=>String(x.name).localeCompare(String(y.name)));
+  return `<div class="bc" data-sbid="${b.id}" style="cursor:default;border-color:var(--sell)">
+    <div class="row" style="align-items:center"><span class="name">📦 ${esc(b.name||'賣出 bundle')}</span><button class="pen" data-sbx="${b.id}">解散</button></div>
+    <div class="g" style="margin-top:6px">
+      <div class="full"><label>名稱／買家</label><input data-sbf="name" value="${esc(b.name)}"></div>
+      <div><label>成交總價 NT$</label><input data-sbf="price" type="number" inputmode="decimal" min="0" step="any" value="${esc(b.price)}"></div>
+      <div><label>手續費／運費 NT$（整筆）</label><input data-sbf="fee" type="number" inputmode="decimal" min="0" step="any" value="${esc(b.fee)}"></div>
+      <div><label>賣出日期</label><input data-sbf="date" type="date" value="${esc(b.date)}"></div>
+      <div><label>成交價怎麼分給每件</label><select data-sbf="split"><option value="cost"${(b.split||'cost')==='cost'?' selected':''}>依成本比例</option><option value="equal"${b.split==='equal'?' selected':''}>平均分</option><option value="manual"${b.split==='manual'?' selected':''}>手動指定每件</option></select></div>
+    </div>
+    <div class="meta sbrem" style="margin-top:6px">${sbRemHtml(b)}</div>
+    ${m.map(i=>`<div class="row" style="align-items:center;gap:8px;margin-top:6px"><span style="flex:1;min-width:0">${esc(i.name)}<br><span class="meta">成本 ${money(costOf(i))}｜<span data-sbv="${i.id}">${sbv(i)}</span></span></span>${b.split==='manual'?`<input data-sbs="${i.id}" type="number" inputmode="decimal" step="any" min="0" placeholder="分到金額" value="${esc(i.sbshare)}" style="width:104px">`:''}<button class="pen" data-sbo="${i.id}" aria-label="移出 bundle">移出</button></div>`).join('')}
+    <div class="meta sbsum" style="margin-top:8px">${sbSumHtml(b)}</div>
+    <button class="pen" data-sbadd="${b.id}" style="margin-top:6px">＋ 加入勾選的衣服</button></div>`;
+}
+function bundleCardsHtml(){return saleBundles.length?'<div class="meta" style="margin:10px 0 4px"><b>賣出 Bundle（'+saleBundles.length+'）</b></div>'+saleBundles.map(bundleCard).join(''):''}
+function drawSbBar(){$('sbMake').textContent='合併勾選成一筆賣出（'+sbSel.size+'）'}
+$('sbMake').onclick=async()=>{
+  const ids=[...sbSel].filter(id=>{const i=items.find(x=>x.id===id);return i&&i.sell&&!sold(i)&&!i.sb});
+  if(ids.length<2){await say('請先在「待成交」勾選至少 2 件，再合併成一筆賣出。');return}
+  const b={id:uid(),name:'賣出 '+todayS(),price:'',fee:'',date:todayS(),split:'cost'};
+  saleBundles.push(b);ids.forEach(id=>{items.find(x=>x.id===id).sb=b.id});sbSel.clear();
+  await save();drawSell();render();
+};
+
 /* picker: choose by wardrobe */
 function sElig(c,q){
   q=(q||'').trim().toLowerCase();
@@ -1157,12 +1290,217 @@ $('sPickOk').onclick=async()=>{
   await save();$('dSPick').close();drawSell();render();
 };
 
+/* screenshot -> draft items (needs Claude; not available in the standalone/GitHub copy) */
+const NEEDLBL={name:'名稱',brand:'品牌',size:'尺寸',cat:'分類',bp:'價格',cur:'幣別',bd:'日期',bw:'買自'};
+function needsOf(i){
+  if(!i.fromShot)return [];
+  const miss=['brand','size','cat','bp'].filter(k=>!String(i[k]??'').trim()&&!(k==='bp'&&isBundle(i)));
+  return [...new Set([...miss,...(Array.isArray(i.check)?i.check:[]).filter(k=>NEEDLBL[k])])];
+}
+let drafts=[];
+function shotPrompt(){return `你是購買截圖的資料擷取助手。截圖是二手童裝的購買頁面或訂單，可能有一件或多件商品。只依截圖看得到的內容回答，不要猜測。只回傳一個 JSON 物件：{"items":[...]}，每件商品一個物件，欄位如下：
+name：商品名稱（保留原文）
+brand：品牌，看不出來就空字串
+size：尺寸（例如 24M、2T、110），看不出來就空字串
+cat：衣服種類，只能從這個清單挑最接近的一個：[${cats.join('、')}]，都不合適就空字串
+bp：商品價格（純數字，原幣，不含運費與平台費），看不到就空字串
+cur：幣別，只能是 USD、JPY、KRW、CNY、HKD、EUR、GBP、AUD、CAD、TWD 其中之一，看不出來就空字串
+ls：運費加平台費合計（純數字），沒有就 0；有多件商品時填 0
+bd：購買或訂單日期，格式 YYYY-MM-DD，看不到就空字串
+bw：購買平台或網站名稱
+photo_box：商品主圖在截圖裡的位置，格式 [x,y,w,h]，都是 0 到 1 的比例（左上角為 0,0），看不出來就 null
+unsure：你不太確定的欄位名稱陣列，例如 ["size","brand"]`}
+function mkDraft(x,url){
+  x=x||{};const str=k=>String(x[k]??'').trim(),num=k=>{const v=parseFloat(String(x[k]??'').replace(/[^0-9.]/g,''));return v>0?String(v):''};
+  return {on:true,url,name:str('name'),brand:str('brand'),size:str('size'),cat:cats.includes(str('cat'))?str('cat'):'',bp:num('bp'),cur:CUR.includes(str('cur'))?str('cur'):'',ls:num('ls'),bd:/^\d{4}-\d{2}-\d{2}$/.test(str('bd'))?str('bd'):'',bw:str('bw'),
+    box:Array.isArray(x.photo_box)&&x.photo_box.length===4?x.photo_box.map(Number):null,unsure:(Array.isArray(x.unsure)?x.unsure:[]).filter(k=>NEEDLBL[k])};
+}
+function drawDrafts(){
+  const bad=(d,f)=>(!String(d[f]??'').trim()||d.unsure.includes(f))?' ai':'';
+  $('shotList').innerHTML=drafts.map((d,k)=>`<div class="bc" data-di="${k}" style="cursor:default">
+    <label style="display:flex;align-items:center;gap:8px;color:var(--ink);font-size:1rem;margin-bottom:6px"><input type="checkbox" class="selbox" data-dk="${k}" ${d.on?'checked':''}>建立這件</label>
+    <div style="display:flex;gap:10px"><img class="th" data-big="draft${k}" src="${d.url}" alt="" style="width:80px;height:80px;border-radius:8px;object-fit:cover"><div style="flex:1;min-width:0"><label>名稱</label><input data-df="name" class="${bad(d,'name').trim()}" value="${esc(d.name)}"></div></div>
+    <div class="g" style="margin-top:6px">
+      <div><label>品牌</label><input data-df="brand" class="${bad(d,'brand').trim()}" value="${esc(d.brand)}"></div>
+      <div><label>尺寸</label><input data-df="size" class="${bad(d,'size').trim()}" value="${esc(d.size)}"></div>
+      <div><label>分類</label><select data-df="cat" class="${bad(d,'cat').trim()}"><option value="">（未分類）</option>${cats.map(c=>`<option${c===d.cat?' selected':''}>${esc(c)}</option>`).join('')}</select></div>
+      <div><label>價格（原幣）</label><input data-df="bp" type="number" inputmode="decimal" step="any" class="${bad(d,'bp').trim()}" value="${esc(d.bp)}"></div>
+      <div><label>幣別</label><select data-df="cur" class="${bad(d,'cur').trim()}"><option value="">（未判斷）</option>${CUR.map(c=>`<option${c===d.cur?' selected':''}>${c}</option>`).join('')}</select></div>
+      <div><label>購買日期</label><input data-df="bd" type="date" class="${bad(d,'bd').trim()}" value="${esc(d.bd)}"></div>
+      <div class="full"><label>買自哪裡</label><input data-df="bw" class="${bad(d,'bw').trim()}" value="${esc(d.bw)}"></div>
+    </div></div>`).join('');
+  $('shotOk').textContent='建立 '+drafts.filter(d=>d.on).length+' 件';
+}
+$('bShot').onclick=()=>{drafts=[];$('shotMsg').textContent=aiSample?'':'這個功能需要 Claude 才能讀截圖，GitHub／單機版沒辦法。請用 claude.ai 上的帳本，建好檔後再匯出完整備份，匯入到這邊。';drawDrafts();$('dShot').showModal()};
+$('shotIn').onchange=async e=>{
+  const files=[...e.target.files];e.target.value='';if(!files.length)return;
+  if(!aiSample){$('shotMsg').textContent='這個功能需要 Claude 才能讀截圖，GitHub／單機版沒辦法。請用 claude.ai 上的帳本。';return}
+  for(let k=0;k<files.length;k++){
+    $('shotMsg').textContent='正在讀取第 '+(k+1)+' / '+files.length+' 張…（每張約十幾秒）';
+    const url=await shrink(files[k],1280,.75);if(!url)continue;
+    try{
+      const d=await aiSample.json(shotPrompt(),{images:[toBlob(url)],modelTier:'default'});
+      (Array.isArray(d.items)&&d.items.length?d.items:[d]).forEach(x=>drafts.push(mkDraft(x,url)));
+    }catch(err){
+      drafts.push(mkDraft({},url));
+      $('shotMsg').textContent=err&&err.code==='not_granted'?'需要允許使用 Claude 才能讀截圖，請再選一次並選擇允許。':err&&err.code==='rate_limited'?'太頻繁了，請稍等一下再試。':'有一張讀取失敗，已建成空白草稿，請手動填寫。';
+      drawDrafts();continue;
+    }
+    drawDrafts();
+  }
+  if(/^正在讀取/.test($('shotMsg').textContent))$('shotMsg').textContent='讀取完成，請檢查（橘色框是看不清楚的欄位）後按「建立」。';
+};
+$('shotList').oninput=e=>{const c=e.target.closest('[data-di]'),f=e.target.dataset.df;if(!c||!f)return;const d=drafts[+c.dataset.di];d[f]=e.target.value;d.unsure=d.unsure.filter(k=>k!==f);e.target.classList.toggle('ai',!String(e.target.value).trim())};
+$('shotList').onchange=e=>{const k=e.target.dataset.dk;if(k!=null){drafts[+k].on=e.target.checked;$('shotOk').textContent='建立 '+drafts.filter(d=>d.on).length+' 件'}};
+$('shotList').onclick=e=>{const b=e.target.closest('[data-big]');if(b&&/^draft/.test(b.dataset.big)){$('bigImg').src=drafts[+b.dataset.big.slice(5)].url;$('big').showModal()}};
+$('shotNo').onclick=()=>$('dShot').close();
+function cropFrac(url,box,max,q){
+  return new Promise(res=>{const im=new Image();im.onerror=()=>res(null);im.onload=()=>{
+    let [bx,by,bw,bh]=box&&box.every(v=>isFinite(v))?box:[0,0,1,1];
+    if(!(bw>0.08&&bh>0.08)||bw*bh>0.95||bx<0||by<0||bx+bw>1.02||by+bh>1.02){bx=0;by=0;bw=1;bh=1}
+    const sx=bx*im.naturalWidth,sy=by*im.naturalHeight,sw=Math.min(bw*im.naturalWidth,im.naturalWidth-sx),sh=Math.min(bh*im.naturalHeight,im.naturalHeight-sy),f=Math.min(1,max/Math.max(sw,sh)),c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(sw*f));c.height=Math.max(1,Math.round(sh*f));c.getContext('2d').drawImage(im,sx,sy,sw,sh,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q))};im.src=url});
+}
+$('shotOk').onclick=async()=>{
+  const sel=drafts.filter(d=>d.on);if(!sel.length){await say('沒有勾選要建立的衣服。');return}
+  $('shotOk').disabled=true;
+  for(const d of sel){
+    const pid=uid(),sid=uid(),ph=(await cropFrac(d.url,d.box,520,.72))||d.url;
+    imgs[pid]=ph;await kvSet('img:'+pid,ph);imgs[sid]=d.url;await kvSet('img:'+sid,d.url);
+    const cur=d.cur||(cfg.intl?'USD':'TWD');
+    items.push({id:uid(),created:todayS(),name:d.name||'（未命名）',status:'已購入',brand:d.brand,size:d.size,cat:d.cat,bw:d.bw,cur,rate:String(rates[cur]||1),bp:d.bp,ls:d.ls||'',bd:d.bd||todayS(),purpose:'wear',worn:'no',srate:String(cfg.shipRate||180),photo:pid,shots:[sid],fromShot:true,check:d.unsure.slice()});
+  }
+  await save();$('shotOk').disabled=false;$('dShot').close();render();
+  filter='待補資料';view='all';curBrand=null;render();
+};
+
+/* sales copy for FB groups / Threads (+ Word export) */
+const xe=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const XH='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+function dxP(text,o){o=o||{};return '<w:p><w:pPr><w:spacing w:after="'+(o.after==null?120:o.after)+'"/></w:pPr><w:r><w:rPr>'+(o.b?'<w:b/>':'')+'<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="PingFang TC"/><w:sz w:val="'+(o.sz||24)+'"/></w:rPr><w:t xml:space="preserve">'+xe(text)+'</w:t></w:r></w:p>'}
+function dxImg(rid,id,cx,cy){return '<w:p><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+cx+'" cy="'+cy+'"/><wp:docPr id="'+id+'" name="Picture '+id+'"/><wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="'+id+'" name="photo'+id+'.jpg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="'+rid+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>'}
+function docxFiles(blocks){
+  let body='',rels='',media={},k=0;
+  blocks.forEach(b=>{
+    if(b.t==='p')body+=dxP(b.text,b.opt);
+    else{k++;const rid='rId'+(k+10),name='image'+k+'.jpg';media['word/media/'+name]=b.bytes;
+      rels+='<Relationship Id="'+rid+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/'+name+'"/>';
+      body+=dxImg(rid,k,b.cx,b.cy)}
+  });
+  const ns='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
+  return {text:{
+    '[Content_Types].xml':XH+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
+    '_rels/.rels':XH+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
+    'word/document.xml':XH+'<w:document '+ns+'><w:body>'+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>',
+    'word/_rels/document.xml.rels':XH+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+rels+'</Relationships>'},media};
+}
+const COND=['二手購入','二手','全新','全新購'];
+const NOTE_PRESETS=['穿1','穿2','穿3','無瑕疵','有小污點','吊牌未拆'];
+const DEFFMT='{n}.{name}{size}, {cond}{note}，{price}';
+const condOf=i=>i.cond||'二手購入';
+function copyLine(i,k,fmt){
+  const price=n(i.ask)>0?'$'+Math.round(n(i.ask)):'$?';
+  return (fmt||DEFFMT).replace(/\{n\}/g,k).replace(/\{name\}/g,i.ctitle||i.name||'').replace(/\{size\}/g,i.size?String(i.size):'').replace(/\{cond\}/g,condOf(i)).replace(/\{note\}/g,i.cnote||'').replace(/\{price\}/g,price);
+}
+/*COPY-PURE-END*/
+const copyItems=()=>items.filter(i=>i.sell&&!sold(i)&&!i.sb).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+let copyOn=new Set(),copyDirty=false,lastNote=null;
+function copyChosen(){return copyItems().filter(i=>copyOn.has(i.id))}
+function copyText(){
+  const lines=copyChosen().map((i,k)=>copyLine(i,k+1,cfg.copyFmt));
+  return [cfg.copyHead||'',lines.join('\n'),cfg.copyFoot||''].filter(x=>String(x).trim()).join('\n');
+}
+function regenCopy(force){if(force)copyDirty=false;if(!copyDirty)$('copyOut').value=copyText()}
+function drawCopyChips(){
+  const used=[...new Set(items.map(i=>(i.cnote||'').trim()).filter(Boolean))];
+  $('copyChips').innerHTML=[...new Set([...NOTE_PRESETS,...used])].map(v=>`<button type="button" class="chipb" data-cn="${esc(v)}">${esc(v)}</button>`).join('');
+}
+function drawCopyRows(){
+  const l=copyItems();
+  $('copyRows').innerHTML=l.length?l.map(i=>`<div class="bc" data-ci="${i.id}" style="cursor:default">
+    <div style="display:flex;gap:10px;align-items:center"><input type="checkbox" class="selbox" data-con="${i.id}" ${copyOn.has(i.id)?'checked':''}>
+      ${i.photo&&imgs[i.photo]?`<img class="th" data-big="${i.photo}" style="width:48px;height:48px;border-radius:8px" src="${imgs[i.photo]}" alt="">`:'<div class="th" style="width:48px;height:48px;font-size:1.2rem">👚</div>'}
+      <div style="flex:1;min-width:0"><label>商品名稱</label><input data-cf="ctitle" value="${esc(i.ctitle||i.name)}"></div></div>
+    <div class="g" style="margin-top:6px">
+      <div><label>尺寸</label><input data-cf="size" value="${esc(i.size)}"></div>
+      <div><label>新舊程度</label><select data-cf="cond">${COND.map(c=>`<option${condOf(i)===c?' selected':''}>${c}</option>`).join('')}</select></div>
+      <div><label>衣況備註（沒有就留空）</label><input data-cf="cnote" value="${esc(i.cnote)}" placeholder="例：穿1、有小污點"></div>
+      <div><label>價格 $</label><input data-cf="ask" type="number" inputmode="decimal" min="0" step="any" value="${esc(i.ask)}"></div>
+    </div><button class="pen" data-ccopy="${i.id}" style="margin-top:6px">📋 只複製這一行</button></div>`).join(''):'<div class="empty">出售清單裡還沒有待成交的衣服。先用「從衣櫃挑衣服」加進來。</div>';
+}
+async function copyToClipboard(t){
+  try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  try{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}
+}
+function flashCopy(ok){const m=$('copyMsg');m.textContent=ok?'已複製，直接貼到 FB 或 Threads 就好。':'這個環境無法自動複製，請在下方預覽框長按全選後拷貝。';}
+$('sellCopy').onclick=()=>{
+  copyOn=new Set(copyItems().map(i=>i.id));copyDirty=false;
+  $('copyFmt').value=cfg.copyFmt||DEFFMT;$('copyHead').value=cfg.copyHead||'';$('copyFoot').value=cfg.copyFoot||'';$('copyMsg').textContent='';
+  drawCopyRows();drawCopyChips();regenCopy(true);$('dCopy').showModal();
+};
+$('copyRows').oninput=e=>{
+  const c=e.target.closest('[data-ci]'),f=e.target.dataset.cf;if(!c||!f)return;
+  const i=items.find(x=>x.id===c.dataset.ci);if(!i)return;
+  i[f]=e.target.value;regenCopy();
+};
+$('copyRows').onchange=e=>{
+  const k=e.target.dataset.con;if(k){if(e.target.checked)copyOn.add(k);else copyOn.delete(k);regenCopy();return}
+  if(e.target.dataset.cf)drawCopyChips();
+};
+$('copyRows').addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.cf==='cnote')lastNote=e.target});
+$('copyRows').onclick=async e=>{
+  const b=e.target.closest('[data-ccopy]');if(!b)return;
+  const l=copyChosen(),i=items.find(x=>x.id===b.dataset.ccopy);if(!i)return;
+  const idx=Math.max(0,l.findIndex(x=>x.id===i.id))+1;
+  flashCopy(await copyToClipboard(copyLine(i,idx,cfg.copyFmt)));
+};
+$('copyChips').onclick=e=>{
+  const b=e.target.closest('[data-cn]');if(!b)return;
+  if(!lastNote||!document.contains(lastNote)){$('copyMsg').textContent='先點一下要填的「衣況備註」欄位，再點上面的標籤。';return}
+  lastNote.value=b.dataset.cn;lastNote.dispatchEvent(new Event('input',{bubbles:true}));
+};
+$('copyFmt').oninput=()=>{cfg.copyFmt=$('copyFmt').value;regenCopy(true)};
+$('copyFmtReset').onclick=()=>{cfg.copyFmt='';$('copyFmt').value=DEFFMT;regenCopy(true)};
+$('copyHead').oninput=()=>{cfg.copyHead=$('copyHead').value;regenCopy()};
+$('copyFoot').oninput=()=>{cfg.copyFoot=$('copyFoot').value;regenCopy()};
+$('copyOut').oninput=()=>{copyDirty=true};
+$('copyRegen').onclick=()=>regenCopy(true);
+$('copyAll').onclick=async()=>flashCopy(await copyToClipboard($('copyOut').value));
+$('copyOk').onclick=()=>$('dCopy').close();
+$('dCopy').addEventListener('close',()=>{save();render()});
+function dataBytes(u){const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+function imgSize(u){return new Promise(r=>{const im=new Image();im.onload=()=>r([im.naturalWidth,im.naturalHeight]);im.onerror=()=>r([1,1]);im.src=u})}
+$('copyWord').onclick=async()=>{
+  const btn=$('copyWord'),msg=$('copyMsg');btn.disabled=true;msg.textContent='正在產生 Word…';
+  try{
+    const Z=await lib('jszip'),blocks=[],withPhoto=$('copyPhoto').checked;
+    blocks.push({t:'p',text:'賣場文案 '+todayS(),opt:{b:1,sz:32,after:200}});
+    const head=$('copyHead').value.trim();if(head)head.split('\n').forEach(t=>blocks.push({t:'p',text:t}));
+    const text=$('copyOut').value.trim().split('\n'),chosen=copyChosen();
+    const lines=copyDirty?text.map(t=>({t})):chosen.map((i,k)=>({t:copyLine(i,k+1,cfg.copyFmt),i}));
+    for(const ln of lines){
+      blocks.push({t:'p',text:ln.t});
+      if(withPhoto&&ln.i&&ln.i.photo&&imgs[ln.i.photo]){
+        const [w,h]=await imgSize(imgs[ln.i.photo]),cx=1800000,cy=Math.round(cx*h/w);
+        blocks.push({t:'img',bytes:dataBytes(imgs[ln.i.photo]),cx,cy});
+      }
+    }
+    const foot=$('copyFoot').value.trim();if(foot)foot.split('\n').forEach(t=>blocks.push({t:'p',text:t}));
+    const f=docxFiles(blocks),zip=new Z();
+    Object.entries(f.text).forEach(([p,c])=>zip.file(p,c));
+    Object.entries(f.media).forEach(([p,b])=>zip.file(p,b,{binary:true}));
+    const blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+    await saveFile('賣場文案_'+todayS()+'.docx',blob,'copyMsg');
+  }catch(e){msg.textContent='無法產生 Word，請確認網路後再試。'}
+  finally{btn.disabled=false}
+};
+
 /* init */
 (async()=>{
   const all=await kvAll();
   if(all.meta&&all.meta.lastBackup)lastBk=all.meta.lastBackup;
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-  if(all.data){items=all.data.items||[];ships=migShips(all.data.ships||[]);if(Array.isArray(all.data.orders))orders=all.data.orders;rates={...DEF,...(all.data.rates||{})};if(Array.isArray(all.data.cats))cats=all.data.cats;if(all.data.hid)hid={...hid,...all.data.hid};if(all.data.cfg)cfg={...cfg,...all.data.cfg};if(Array.isArray(all.data.brandList))brandList=all.data.brandList;if(Array.isArray(all.data.sellRounds))sellRounds=all.data.sellRounds}
+  if(all.data){items=all.data.items||[];ships=migShips(all.data.ships||[]);if(Array.isArray(all.data.orders))orders=all.data.orders;rates={...DEF,...(all.data.rates||{})};if(Array.isArray(all.data.cats))cats=all.data.cats;if(all.data.hid)hid={...hid,...all.data.hid};if(all.data.cfg)cfg={...cfg,...all.data.cfg};if(Array.isArray(all.data.brandList))brandList=all.data.brandList;if(Array.isArray(all.data.sellRounds))sellRounds=all.data.sellRounds;if(Array.isArray(all.data.saleBundles))saleBundles=all.data.saleBundles}
   else{try{const r=localStorage.getItem('kids-closet-v1');if(r){items=JSON.parse(r).map(i=>({...i,cur:'TWD',rate:1,shots:[]}));await save()}}catch(e){}}
   for(const k in all)if(k.startsWith('img:'))imgs[k.slice(4)]=all[k];
   if(['brand','cat','all'].includes(cfg.view))view=cfg.view;
